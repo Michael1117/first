@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Language: zh-CN
+  All artifacts must be written in zh-CN.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+# Per-artifact rules (optional)
+rules:
+  proposal:
+    - 明确写出本次变更的范围与不做的事项（Out of Scope）
+  design:
+    - 说明验证方式与测试策略
+  tasks:
+    - 每个任务都要有可验证的完成标准
+    - 行为变更必须包含先写失败测试的 TDD 任务
+
+# Per-operation guidance (optional)
+operations:
+  apply:
+    guidance:
+      - 遵循 superpowers:test-driven-development：先写失败测试，再写最小实现
+      - 声明完成前运行 harness/verify.ps1 并确认通过
+      - 每完成一项任务立即更新 tasks.md
+  archive:
+    guidance:
+      - 归档前总结变更内容与验证结果
