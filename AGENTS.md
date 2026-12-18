@@ -64,8 +64,9 @@ AIWorkSpace 采用「工作区仓库 + 独立子仓库」结构：根仓库管�
 | 构建工具 | Maven Wrapper | 3.10.2（固定于 `backend/.mvn/wrapper/maven-wrapper.properties`） |
 | 接口文档 | springdoc-openapi | 3.3.0（dev/test 开启，prod 关闭） |
 | 测试 | JUnit 6 + MockMvc | `spring-boot-starter-test`、`spring-boot-starter-webmvc-test` |
-| 前端 | React + Vite + TypeScript | React 19、Vite 8、TypeScript 7、pnpm（dev 代理 `/api` 到 8080） |
+| 前端 | Next.js App Router + React + TypeScript | Next.js 16.5.3、React 19、TypeScript 7、pnpm（默认端口 3000，`next.config.ts` rewrites `/api` 到 8080） |
 | 前端测试 | Vitest + Testing Library | jsdom 环境，`pnpm test` |
+| 前端环境变量 | `NEXT_PUBLIC_API_BASE_URL` | 可选，默认空串（相对路径 `/api`）；生产不同源部署时配置 |
 | 数据访问 | 未接入 | 暂不接数据库，后续单独变更 |
 
 ## 6. AIWorkSpace 目录地图
@@ -91,13 +92,15 @@ AIWorkSpace（根仓库）
 │       │   └── dto/            # 请求/响应 record + 参数校验
 │       ├── main/resources/     # application.yml 与 dev/test/prod 配置
 │       └── test/java/          # MockMvc 与异常处理测试
-├── frontend/                  # [submodule] first_frontend 仓库：React + Vite + TypeScript 前端工程（pnpm）
+├── frontend/                  # [submodule] first_frontend 仓库：Next.js App Router 前端工程（pnpm）
 │   ├── package.json / pnpm-lock.yaml
-│   ├── vite.config.ts         # React 插件、/api 代理、Vitest 配置
+│   ├── next.config.ts         # /api rewrites 代理到 8080、agentRules
+│   ├── vitest.config.ts       # Vitest 配置（jsdom、@ 别名）
 │   └── src/
+│       ├── app/               # App Router：layout.tsx、page.tsx、globals.css
+│       ├── components/        # HomeClient.tsx 联调示例组件与测试
 │       ├── api/               # client.ts（ApiResponse 解析）与 backend.ts（ping / echo）
 │       ├── test/setup.ts
-│       ├── App.tsx            # 前后端联调示例页面
 │       └── *.test.ts(x)       # API 客户端与页面测试
 ├── openspec/
 │   ├── config.yaml            # schema、语言、项目上下文与规则
@@ -114,7 +117,7 @@ AIWorkSpace（根仓库）
 | 子模块目录 | 仓库地址 | 技术栈 | 职责 |
 |---|---|---|---|
 | `backend/` | `https://github.com/Michael1117/first_backend.git` | Java 27、Spring Boot 4.2.0、Maven Wrapper 3.10.2 | 后端 REST API（`/api/v1`）、统一响应与全局异常处理、参数校验、接口文档、健康检查与后端测试 |
-| `frontend/` | `https://github.com/Michael1117/first_frontend.git` | React 19、Vite 8、TypeScript 7、pnpm | 前端页面与 API 客户端（统一解析 `ApiResponse`），开发服务器代理 `/api` 到 `http://localhost:8080`，含 Vitest 测试 |
+| `frontend/` | `https://github.com/Michael1117/first_frontend.git` | Next.js 16.5.3（App Router）、React 19、TypeScript 7、pnpm | 前端页面与 API 客户端（统一解析 `ApiResponse`），开发服务器（3000）通过 rewrites 代理 `/api` 到 `http://localhost:8080`，含 Vitest 测试 |
 
 子模块约定：
 
@@ -143,13 +146,15 @@ cd backend
 .\mvnw.cmd spring-boot:run           # 启动后端（默认 dev，端口 8080）
 # 示例接口：GET /api/v1/ping、POST /api/v1/echo、GET /actuator/health、GET /v3/api-docs
 
-# 前端（frontend 子模块；pnpm，dev 代理 /api 到 http://localhost:8080）
+# 前端（frontend 子模块；Next.js，端口 3000，rewrites 代理 /api 到 http://localhost:8080）
 cd frontend
 pnpm install                         # 安装依赖
-pnpm dev                             # 启动开发服务器（默认 http://localhost:5173）
+pnpm dev                             # 启动 Next.js 开发服务器（默认 http://localhost:3000）
 pnpm test                            # 运行 Vitest 测试
 pnpm typecheck                       # TypeScript 类型检查
-pnpm build                           # 类型检查 + 生产构建
+pnpm lint                            # oxlint
+pnpm build                           # next build（生成 .next/）
+pnpm start                           # 启动生产构建服务
 ```
 
 ## 9. 上下文卫生

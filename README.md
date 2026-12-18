@@ -9,7 +9,7 @@
 ## 技术栈
 
 - **后端**：Java 27、Spring Boot 4.2.0、Maven Wrapper 3.10.2（固定）、Bean Validation、Actuator、springdoc-openapi 3.3.0（Swagger UI）。
-- **前端**：React 19、TypeScript 7、Vite 8、pnpm、Vitest + Testing Library；开发服务器将 `/api` 代理到 `http://localhost:8080`。
+- **前端**：Next.js 16.5.3（App Router）、React 19、TypeScript 7、pnpm、Vitest + Testing Library；开发服务器（3000）通过 `next.config.ts` rewrites 将 `/api` 代理到 `http://localhost:8080`。
 - **数据访问**：暂未引入（后续独立变更）。
 
 ## 快速开始
@@ -30,10 +30,12 @@ cd backend
 cd frontend
 pnpm install
 pnpm dev
-# 开发地址：http://localhost:5173（首页展示 ping 结果，并可调用 echo）
+# 开发地址：http://localhost:3000（首页展示 ping 结果，并可调用 echo）
 pnpm test
 pnpm typecheck
+pnpm lint
 pnpm build
+pnpm start
 
 # 4. 开始一个变更
 #    在 AI 助手中输入： /openspec-propose "你的想法"
@@ -72,12 +74,14 @@ openspec validate --all --strict
 │       ├── main/java/com/example/backend/
 │       ├── main/resources/     # application.yml + dev/test/prod 配置
 │       └── test/java/
-├── frontend/                   # React + Vite + TypeScript 前端工程（pnpm）
+├── frontend/                   # Next.js App Router 前端工程（pnpm）
 │   ├── package.json / pnpm-lock.yaml
-│   ├── vite.config.ts          # /api 代理与 Vitest 配置
+│   ├── next.config.ts          # /api rewrites 代理到 8080
+│   ├── vitest.config.ts        # Vitest 配置
 │   └── src/
-│       ├── api/                # client.ts + backend.ts
-│       └── App.tsx             # 联调示例页面
+│       ├── app/                # layout.tsx、page.tsx、globals.css
+│       ├── components/         # HomeClient.tsx 联调示例组件
+│       └── api/                # client.ts + backend.ts
 ├── openspec/
 │   ├── config.yaml
 │   ├── specs/
